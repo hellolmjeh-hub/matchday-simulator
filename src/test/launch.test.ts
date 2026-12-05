@@ -14,6 +14,38 @@ const input: LaunchInput = {
   country: "KE",
   language: "en",
   device: "web",
+  betId: "11",
+  stake: 150,
+  betType: "accumulator",
+  gameSpeed: "fast",
+  selections: [
+    {
+      selection_id: "sel-2001",
+      event_name: "Liverpool vs Fulham",
+      event_id: "2001",
+      home_team: "Liverpool",
+      away_team: "Fulham",
+      market_id: 1,
+      market: "1X2",
+      selection: "HOME",
+      odd: 1.6,
+      tournament_id: "EPL",
+      tournament_name: "English Premier League",
+    },
+    {
+      selection_id: "sel-2002",
+      event_id: "2002",
+      event_name: "Barcelona vs Valencia",
+      home_team: "Barcelona",
+      away_team: "Valencia",
+      market_id: 1,
+      market: "1X2",
+      selection: "HOME",
+      odd: 1.75,
+      tournament_id: "LA_LIGA",
+      tournament_name: "La Liga",
+    },
+  ],
 };
 
 afterEach(() => {
@@ -66,6 +98,11 @@ describe("provider launch contract", () => {
       country: "KE",
       language: "en",
       device: "web",
+      bet_id: "11",
+      stake: 150,
+      bet_type: "accumulator",
+      game_speed: "fast",
+      selections: input.selections,
     });
     expect(url).toBe("https://www.dev.betkraft.co.uk/play?token=launch-token");
   });
@@ -95,7 +132,11 @@ describe("provider launch contract", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(
-      expect.arrayContaining(["playerId", "playerName", "playerToken", "balance", "operatorKey"]),
+      expect.arrayContaining(["playerId", "playerName", "playerToken", "balance", "operatorKey", "betId", "stake", "betType", "gameSpeed", "selections"]),
     );
+  });
+
+  it("accepts a live launch with the complete bet and game selections", () => {
+    expect(launchInputSchema.safeParse(input).success).toBe(true);
   });
 });

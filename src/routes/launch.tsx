@@ -2,6 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { IntegrationExamples } from "@/components/IntegrationExamples";
+import { LaunchSelections } from "@/components/LaunchSelections";
 import { launchSimulator } from "@/lib/launch.functions";
 import type { LaunchInput } from "@/lib/launch";
 
@@ -31,6 +33,38 @@ function LaunchPage() {
     country: "KE",
     language: "en",
     device: "web",
+    betId: "11",
+    stake: 150,
+    betType: "accumulator",
+    gameSpeed: "fast",
+    selections: [
+      {
+        selection_id: "sel-2001",
+        event_name: "Liverpool vs Fulham",
+        event_id: "2001",
+        home_team: "Liverpool",
+        away_team: "Fulham",
+        market_id: 1,
+        market: "1X2",
+        selection: "HOME",
+        odd: 1.6,
+        tournament_id: "EPL",
+        tournament_name: "English Premier League",
+      },
+      {
+        selection_id: "sel-2002",
+        event_id: "2002",
+        event_name: "Barcelona vs Valencia",
+        home_team: "Barcelona",
+        away_team: "Valencia",
+        market_id: 1,
+        market: "1X2",
+        selection: "HOME",
+        odd: 1.75,
+        tournament_id: "LA_LIGA",
+        tournament_name: "La Liga",
+      },
+    ],
   });
   const launch = useMutation({
     mutationFn: (input: LaunchInput) => launchSimulator({ data: input }),
@@ -133,6 +167,50 @@ function LaunchPage() {
               maxLength={2}
             />
           </Field>
+          <Field label="Bet ID" required={!form.demo}>
+            <input
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 outline-none focus:border-primary"
+              value={form.betId ?? ""}
+              onChange={(e) => setForm({ ...form, betId: e.target.value })}
+              required={!form.demo}
+            />
+          </Field>
+          <Field label="Stake" required={!form.demo}>
+            <input
+              type="number"
+              min="0.01"
+              step="0.01"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 outline-none focus:border-primary"
+              value={form.stake ?? ""}
+              onChange={(e) => setForm({ ...form, stake: e.target.value === "" ? undefined : Number(e.target.value) })}
+              required={!form.demo}
+            />
+          </Field>
+          <Field label="Bet type" required={!form.demo}>
+            <select
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 outline-none focus:border-primary"
+              value={form.betType ?? "accumulator"}
+              onChange={(e) => setForm({ ...form, betType: e.target.value })}
+            >
+              <option value="accumulator">Accumulator</option>
+              <option value="single">Single</option>
+            </select>
+          </Field>
+          <Field label="Game speed" required={!form.demo}>
+            <select
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 outline-none focus:border-primary"
+              value={form.gameSpeed ?? "fast"}
+              onChange={(e) => setForm({ ...form, gameSpeed: e.target.value })}
+            >
+              <option value="fast">Fast</option>
+              <option value="normal">Normal</option>
+            </select>
+          </Field>
+          <LaunchSelections
+            selections={form.selections ?? []}
+            required={!form.demo}
+            onChange={(selections) => setForm({ ...form, selections })}
+          />
           <label className="flex items-center gap-3 rounded-lg border border-border p-3 sm:col-span-2">
             <input
               type="checkbox"
@@ -154,6 +232,7 @@ function LaunchPage() {
             {launch.isPending ? "Launching…" : "Launch simulator"}
           </button>
         </form>
+        <IntegrationExamples />
       </main>
     </div>
   );

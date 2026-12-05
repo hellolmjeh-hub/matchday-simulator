@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import type { LaunchInput } from "./launch";
+import type { LaunchInput, LaunchSelection } from "./launch";
 
 export interface LaunchConfig {
   providerBaseUrl: string;
@@ -20,6 +20,11 @@ type LaunchPayload = {
   country?: string;
   language?: string;
   device?: "mobile" | "web";
+  bet_id?: string;
+  stake?: number;
+  bet_type?: string;
+  game_speed?: string;
+  selections?: LaunchSelection[];
 };
 
 export function verifyOperatorKey(candidate: string | undefined, expected: string): boolean {
@@ -56,12 +61,34 @@ export function toLaunchPayload(input: LaunchInput, gameUuid: string): LaunchPay
   if (input.country) payload.country = input.country;
   if (input.language) payload.language = input.language;
   if (input.device) payload.device = input.device;
+  if (input.betId) payload.bet_id = input.betId;
+  if (input.stake !== undefined) payload.stake = input.stake;
+  if (input.betType) payload.bet_type = input.betType;
+  if (input.gameSpeed) payload.game_speed = input.gameSpeed;
+  if (input.selections !== undefined) payload.selections = input.selections;
   return payload;
+}
+
+function toLaunchSignaturePayload(payload: LaunchPayload): Record<string, string | number> {
+  // The bet fields are extra simulate-session data, not part of the normal signed launch payload.
+  const signaturePayload: Record<string, string | number> = {
+    player_id: payload.player_id,
+    player_name: payload.player_name,
+    player_token: payload.player_token,
+    game_uuid: payload.game_uuid,
+    currency: payload.currency,
+    demo: payload.demo,
+  };
+  if (payload.balance !== undefined) signaturePayload["balance"] = payload.balance;
+  if (payload.country) signaturePayload["country"] = payload.country;
+  if (payload.language) signaturePayload["language"] = payload.language;
+  if (payload.device) signaturePayload["device"] = payload.device;
+  return signaturePayload;
 }
 
 export async function requestLaunch(input: LaunchInput, config: LaunchConfig, timestamp: string): Promise<string> {
   const payload = toLaunchPayload(input, config.gameUuid);
-  const signaturePayload: Record<string, string | number> = { ...payload };
+  const signaturePayload = toLaunchSignaturePayload(payload);
   const base = config.providerBaseUrl.replace(/\/+$/, "");
   const launchUrl = base.endsWith("/launch") ? base : `${base}/v1/launch`;
   const response = await fetch(launchUrl, {
