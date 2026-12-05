@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Simulate API base comes from VITE_API_BASE_URL; without it or without ?token= the app runs a local demo session — keeps preview usable before the operator integration.
+- Simulate API base comes from VITE_API_BASE_URL; real session and simulation calls use server functions to avoid browser CORS, while a missing base or ?token= runs a local demo session.
 - API responses are normalized defensively in src/lib/simulate.ts; the visual timeline is generated locally to match the API's final scores — the API contract for per-minute events is unknown.

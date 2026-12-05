@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { MatchPitch } from "@/components/MatchPitch";
@@ -67,7 +67,8 @@ function Index() {
     <Shell>
       {s.demo && (
         <p className="mb-4 rounded-md border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
-          Demo mode — sample matches shown. Open this page from your sportsbook to play your real bet.
+          Demo mode — sample matches shown. Open this page from your sportsbook to play your real bet.{" "}
+          <Link to="/launch" className="font-semibold text-primary underline">Test the operator launch</Link>.
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
