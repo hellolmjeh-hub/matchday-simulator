@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Resolve the configured provider base URL to `/launch`, preserving an explicit launch path, because staging launch does not use `/v1/launch`.
 - Simulate API base comes from VITE_API_BASE_URL; real session and simulation calls use server functions to avoid browser CORS, while a missing base or ?token= runs a local demo session.
 - API responses are normalized defensively in src/lib/simulate.ts; the visual timeline is generated locally to match the API's final scores — the API contract for per-minute events is unknown.

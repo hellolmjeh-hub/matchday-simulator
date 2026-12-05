@@ -90,7 +90,7 @@ export async function requestLaunch(input: LaunchInput, config: LaunchConfig, ti
   const payload = toLaunchPayload(input, config.gameUuid);
   const signaturePayload = toLaunchSignaturePayload(payload);
   const base = config.providerBaseUrl.replace(/\/+$/, "");
-  const launchUrl = base.endsWith("/launch") ? base : `${base}/v1/launch`;
+  const launchUrl = base.endsWith("/launch") ? base : `${base}/launch`;
   const response = await fetch(launchUrl, {
     method: "POST",
     redirect: "manual",

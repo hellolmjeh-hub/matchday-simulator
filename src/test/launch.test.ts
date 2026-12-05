@@ -104,7 +104,24 @@ describe("provider launch contract", () => {
       game_speed: "fast",
       selections: input.selections,
     });
-    expect(url).toBe("https://www.dev.betkraft.co.uk/play?token=launch-token");
+    expect(url.url).toBe("https://www.dev.betkraft.co.uk/play?token=launch-token");
+  });
+
+  it("uses the supplied staging base URL with the launch endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      status_code: 200,
+      data: { url: "https://www.dev.betkraft.co.uk/play?token=test-launch" },
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await requestLaunch(input, {
+      providerBaseUrl: "https://api.staging.betkraft.co.uk/",
+      apiKey: "test-api-key",
+      appKey: "test-app-key",
+      gameUuid: "b3bc8215-6e1c-11f1-9ffa-42010a840002",
+    }, "1796464020");
+
+    expect(fetchMock).toHaveBeenCalledWith("https://api.staging.betkraft.co.uk/launch", expect.any(Object));
   });
 
   it("compares operator keys without length or content mismatches passing", () => {

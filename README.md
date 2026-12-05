@@ -17,7 +17,7 @@ Copy `.env.example` to `.env` for local development.
 
 ```sh
 VITE_API_BASE_URL=https://api.simulate.staging.betkraft.co.uk/simulate
-BETKRAFT_PROVIDER_API_BASE_URL=https://api.staging.betkraft.co.uk/launch
+BETKRAFT_PROVIDER_API_BASE_URL=https://api.staging.betkraft.co.uk/
 BETKRAFT_GAME_UUID=b3bc8215-6e1c-11f1-9ffa-42010a840002
 ```
 
