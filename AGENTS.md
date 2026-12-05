@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Simulate API base comes from VITE_API_BASE_URL; without it or without ?token= the app runs a local demo session — keeps preview usable before the operator integration.
+- API responses are normalized defensively in src/lib/simulate.ts; the visual timeline is generated locally to match the API's final scores — the API contract for per-minute events is unknown.
