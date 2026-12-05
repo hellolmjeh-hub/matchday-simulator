@@ -178,7 +178,32 @@ export function parseSession(body: unknown, token: string): Session {
   };
 }
 
-export async function loadSession(token: string | null): Promise<Session> {
+export const LAUNCH_STORAGE_KEY = "simlive:launch";
+
+export function sessionFromLaunch(raw: string | null): Session | null {
+  if (!raw) return null;
+  try {
+    const l = JSON.parse(raw) as { playerId?: string; betId?: string; stake?: number; currency?: string; gameSpeed?: string; betType?: string; selections?: Array<Record<string, unknown>> };
+    const games: GameSelection[] = (l.selections ?? []).map((x) => ({
+      id: String(x["selection_id"]), eventId: String(x["event_id"]), eventName: String(x["event_name"]),
+      home: String(x["home_team"]), away: String(x["away_team"]), league: String(x["tournament_name"]),
+      pick: x["selection"] === "DRAW" ? "X" : x["selection"] === "AWAY" ? "2" : "1",
+      odds: Number(x["odd"]), marketId: Number(x["market_id"]), market: String(x["market"]),
+      tournamentId: String(x["tournament_id"]), tournamentName: String(x["tournament_name"]),
+    }));
+    if (!games.length) return null;
+    return {
+      token: null, userId: l.playerId || "demo-player", betId: l.betId || "demo-bet", stake: l.stake ?? 10,
+      currency: l.currency || "USD", gameSpeed: l.gameSpeed || "fast", acceptOddsChanges: true, source: 1,
+      betType: l.betType || "accumulator", games, demo: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function loadSession(token: string | null, launched: Session | null = null): Promise<Session> {
+  if (!token && launched) return launched;
   if (!token || !API_BASE) {
     return {
       token, userId: "demo-player", betId: "demo-bet", stake: 10, currency: "USD", gameSpeed: "fast",

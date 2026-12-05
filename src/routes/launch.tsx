@@ -6,6 +6,7 @@ import { IntegrationExamples } from "@/components/IntegrationExamples";
 import { LaunchSelections } from "@/components/LaunchSelections";
 import { launchSimulator } from "@/lib/launch.functions";
 import type { LaunchInput } from "@/lib/launch";
+import { LAUNCH_STORAGE_KEY } from "@/lib/simulate";
 
 export const Route = createFileRoute("/launch")({
   head: () => ({
@@ -68,8 +69,11 @@ function LaunchPage() {
   });
   const launch = useMutation({
     mutationFn: (input: LaunchInput) => launchSimulator({ data: input }),
-    onSuccess: ({ url }) => window.location.assign(url),
+    onSuccess: (result) => {
+      if (result.demo) window.sessionStorage.setItem(LAUNCH_STORAGE_KEY, JSON.stringify(form));
+    },
   });
+  const launched = launch.data;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -232,6 +236,25 @@ function LaunchPage() {
             {launch.isPending ? "Launching…" : "Launch simulator"}
           </button>
         </form>
+
+        {launched && (
+          <section className="mt-6 rounded-xl border border-primary/40 bg-card p-5" aria-label="Launch response">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Launch response {launched.demo && "· demo"}</p>
+                <h2 className="mt-1 font-semibold">Game launched — ready to simulate</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => window.location.assign(launched.url)}
+                className="rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:opacity-90"
+              >
+                Play the match ▶
+              </button>
+            </div>
+            <pre className="mt-4 max-h-72 overflow-auto rounded-lg bg-muted p-3 text-xs">{launched.response}</pre>
+          </section>
+        )}
         <IntegrationExamples />
       </main>
     </div>

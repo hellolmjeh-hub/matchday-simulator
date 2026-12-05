@@ -2,11 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { MatchPitch } from "@/components/MatchPitch";
-import { loadSession, runSimulation, outcomeOf, type GameResult, type MatchEvent } from "@/lib/simulate";
+import { LAUNCH_STORAGE_KEY, sessionFromLaunch, loadSession, runSimulation, outcomeOf, type GameResult, type MatchEvent } from "@/lib/simulate";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): { token?: string } =>
-    typeof s["token"] === "string" ? { token: s["token"] } : {},
+  validateSearch: (s: Record<string, unknown>): { token?: string; launch?: string } => ({
+    ...(typeof s["token"] === "string" ? { token: s["token"] } : {}),
+    ...(typeof s["launch"] === "string" ? { launch: s["launch"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Live Match Simulator — Kick off your bet" },
@@ -27,8 +29,11 @@ const EVENT_LABEL: Record<MatchEvent["type"], string> = {
 };
 
 function Index() {
-  const { token } = Route.useSearch();
-  const session = useQuery({ queryKey: ["session", token ?? null], queryFn: () => loadSession(token ?? null) });
+  const { token, launch } = Route.useSearch();
+  const session = useQuery({
+    queryKey: ["session", token ?? null, launch ?? null],
+    queryFn: () => loadSession(token ?? null, launch ? sessionFromLaunch(window.sessionStorage.getItem(LAUNCH_STORAGE_KEY)) : null),
+  });
   const [results, setResults] = useState<GameResult[] | null>(null);
   const [minute, setMinute] = useState(0);
   const [active, setActive] = useState(0);

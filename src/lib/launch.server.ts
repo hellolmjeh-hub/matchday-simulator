@@ -86,7 +86,7 @@ function toLaunchSignaturePayload(payload: LaunchPayload): Record<string, string
   return signaturePayload;
 }
 
-export async function requestLaunch(input: LaunchInput, config: LaunchConfig, timestamp: string): Promise<string> {
+export async function requestLaunch(input: LaunchInput, config: LaunchConfig, timestamp: string): Promise<{ url: string; response: unknown }> {
   const payload = toLaunchPayload(input, config.gameUuid);
   const signaturePayload = toLaunchSignaturePayload(payload);
   const base = config.providerBaseUrl.replace(/\/+$/, "");
@@ -117,5 +117,5 @@ export async function requestLaunch(input: LaunchInput, config: LaunchConfig, ti
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new Error("The provider returned an unsupported launch URL.");
   }
-  return parsed.toString();
+  return { url: parsed.toString(), response: body };
 }
